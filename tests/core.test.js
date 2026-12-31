@@ -14,6 +14,8 @@ import {
   expire,
   restore,
   validateBank,
+  upgradeBank,
+  isSample,
 } from "../src/core.js";
 const read = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 const bank = read("demo.json"),
@@ -156,12 +158,15 @@ test("公开构建可复核", () => {
     "icon.svg",
     "index.html",
     "manifest.webmanifest",
+    "papers",
+    "practice.html",
     "sw.js",
   ]);
-  assert(fs.readFileSync("dist/index.html", "utf8").includes("demo0"));
+  assert(!fs.readFileSync("dist/index.html", "utf8").includes("demo0"));
 });
-if (fs.existsSync("private/question-bank.json")) {
-  const real = validateBank(read("private/question-bank.json")).questions;
+{
+  const full = validateBank(read("question-bank.json"));
+  const real = full.questions;
   test("正式题库去重与出处", () => {
     assert.equal(real.length, 118);
     assert.equal(real.flatMap((q) => q.sources).length, 126);
@@ -192,17 +197,47 @@ if (fs.existsSync("private/question-bank.json")) {
       if (q.type === "s") assert.equal(Object.keys(q.why).length, 3);
     }
   });
-  test("公开文件不含私题", () => {
-    for (let path of fs.readdirSync("dist")) {
-      let text = fs
-        .readFileSync("dist/" + path, "utf8")
-        .replace(/\\u([a-f0-9]{4})/gi, (_, x) =>
-          String.fromCharCode(parseInt(x, 16)),
-        );
-      for (let q of real) {
-        assert(!text.includes(q.question));
-        assert(!text.includes(q.explanation));
-      }
+
+  test("在线版内置三套卷及所有解析", () => {
+    const contents = fs
+      .readFileSync("dist/index.html", "utf8")
+      .replace(/\\u([a-f0-9]{4})/gi, (_, x) =>
+        String.fromCharCode(parseInt(x, 16)),
+      );
+    assert(
+      fs
+        .readFileSync("dist/index.html")
+        .equals(fs.readFileSync("dist/practice.html")),
+    );
+    for (const q of real)
+      assert(
+        contents.includes(q.explanation) ||
+          contents.includes(JSON.stringify(q.explanation).slice(1, -1)),
+        q.id,
+      );
+  });
+  test("三份试卷逐字节与仓库相同", () => {
+    assert.equal(fs.readdirSync("dist/papers").length, 3);
+    for (const n of "一二三") {
+      const path = "papers/C语言程序设计模拟" + n + "_参考答案与解析.pdf";
+      assert.deepEqual(fs.readFileSync(path), fs.readFileSync("dist/" + path));
     }
+  });
+  test("旧版用户自动补齐三套卷并保留作答、收藏和笔记", () => {
+    const old = db();
+    old.active.items[0].answer = "A";
+    old.meta[s.id] = { star: true, note: "示例笔记" };
+    const first = upgradeBank(old, full);
+    const next = upgradeBank(first, full);
+    assert.deepEqual(next, first);
+    assert.deepEqual(next.active, old.active);
+    assert.deepEqual(next.meta, old.meta);
+    assert.equal(next.bank.questions.filter((q) => !isSample(q)).length, 118);
+    assert.equal(next.bank.questions.length, 130);
+    assert.equal(
+      upgradeBank({ ...old, active: null, meta: {}, bank: full }, full).bank
+        .questions.length,
+      118,
+    );
   });
 }

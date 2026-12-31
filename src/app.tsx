@@ -44,9 +44,13 @@ import {
   finish,
   expire,
   validateBank,
+  isSample,
+  upgradeBank,
   restore,
 } from "./core";
 declare const BANK: any;
+declare const PERSONAL: boolean;
+declare const DOCUMENTS: string[];
 const names = [
   "学习概览",
   "随机练习",
@@ -82,13 +86,12 @@ const fresh = (bank = BANK) => ({
   theme: "浅色",
   lines: true,
 });
-const storage =
-  "ces-v1-" + (BANK.questions[0].id.startsWith("demo") ? "public" : "personal");
+const storage = "ces-v1-" + (PERSONAL ? "personal" : "public");
 let db: any,
   storageOK = true;
 try {
   const saved = localStorage.getItem(storage);
-  db = saved ? restore(JSON.parse(saved)) : fresh();
+  db = saved ? upgradeBank(JSON.parse(saved), BANK) : fresh();
 } catch {
   storageOK = false;
   db = fresh();
@@ -152,7 +155,7 @@ function aggregate(a) {
 }
 function refresh() {
   byId = Object.fromEntries(db.bank.questions.map((q) => [q.id, q]));
-  qs = db.bank.questions;
+  qs = db.bank.questions.filter((q) => db.showSamples || !isSample(q));
   tags = uniq(qs.flatMap((q) => q.tags));
   papers = uniq(qs.flatMap((q) => q.sources.map((s) => s.paper))).sort((a, b) =>
     a.localeCompare(b, "zh", { numeric: true }),
@@ -168,7 +171,10 @@ function refresh() {
     group.get(r.id).push(r);
   }
   h = Object.fromEntries(
-    qs.map((q) => [q.id, history(group.get(q.id) || [], meta(q))]),
+    db.bank.questions.map((q) => [
+      q.id,
+      history(group.get(q.id) || [], meta(q)),
+    ]),
   );
   wrong = qs.filter(
     (q) => Math.max(h[q.id].last, meta(q).review || 0) > (meta(q).removed || 0),
@@ -489,12 +495,6 @@ function Home() {
             : empty("每个知识点作答至少 3 次后分析错项")}
         </article>
       </div>
-      {db.bank.name === "公开示例题库" && (
-        <article className="between hint">
-          当前为示例题库，导入个人题库即可练习原卷。
-          {button("导入题库", () => go(8), "link")}
-        </article>
-      )}
     </>
   );
 }
@@ -751,6 +751,30 @@ function Papers() {
           </article>
         );
       })}
+      <article>
+        <h3>
+          <Files />
+          原始试卷与参考解析
+        </h3>
+        <p>PDF 包含完整试卷及答案。建议交卷后再查阅。</p>
+        {db.active && !db.active.instant ? (
+          <small>交卷后可查看 PDF</small>
+        ) : (
+          <div className="row">
+            {DOCUMENTS.map((file, i) => (
+              <a
+                className="btn blue"
+                key={file}
+                href={"./" + file}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                模拟{"一二三"[i]} · PDF <ArrowUpRight />
+              </a>
+            ))}
+          </div>
+        )}
+      </article>
     </>
   );
 }
@@ -1570,21 +1594,15 @@ async function upload(file, bank) {
       const keep = db.bank.questions.filter(
         (q) => !data.questions.some((x) => x.id === q.id),
       );
-      const removeDemo =
-        keep.length > 0 &&
-        keep.every((q) => q.id.startsWith("demo")) &&
-        !db.logs.length &&
-        !db.active &&
-        !keep.some((q) => meta(q).note || meta(q).star);
       next = restore({
         ...db,
-        meta: removeDemo ? {} : db.meta,
+
         bank: {
           ...data,
-          questions: removeDemo ? data.questions : [...data.questions, ...keep],
+          questions: [...data.questions, ...keep],
         },
       });
-    } else next = restore(data);
+    } else next = upgradeBank(data, BANK);
     if (
       !confirm(
         bank
@@ -1608,6 +1626,18 @@ function Manage() {
     <>
       <article>
         <h3>{db.bank.name}</h3>
+        {db.bank.questions.some(isSample) && (
+          <div className="row">
+            {toggle(
+              "同时显示旧版示例题（保留历史记录）",
+              db.showSamples,
+              (v) => {
+                db.showSamples = v;
+                redraw();
+              },
+            )}
+          </div>
+        )}
         <p>
           {qs.length} 道独立题目 · {papers.length} 套试卷 · {tags.length}{" "}
           个知识点 · 争议 {qs.filter((q) => q.issue).length} 题
@@ -1632,10 +1662,12 @@ function Manage() {
               }}
             />
           </label>
-          {button("导出当前题库", () => download(db.bank, "question-bank"))}
+          {button("导出当前题库", () =>
+            download({ ...db.bank, questions: qs }, "question-bank"),
+          )}
         </div>
         <small>
-          只在本机处理。导入时保留有学习记录的题目，未使用的示例题会自动替换。
+          内置三套模拟卷。导入个人题库仅在本机处理，原有记录会保留。
         </small>
       </article>
       <article>
@@ -1761,7 +1793,7 @@ function App() {
     document.addEventListener("visibilitychange", expireNow);
     window.onstorage = (e) => {
       if (e.key === storage && e.newValue) {
-        db = restore(JSON.parse(e.newValue));
+        db = upgradeBank(JSON.parse(e.newValue), BANK);
         page = db.active ? 10 : 0;
         update();
       }

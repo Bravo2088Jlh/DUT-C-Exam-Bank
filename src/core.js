@@ -287,3 +287,21 @@ export function restore(db) {
   }
   return db;
 }
+
+export function isSample(q) {
+  return /^demo(?:[0-9]|1[01])$/.test(q.id) && q.sources[0].paper === "示例卷";
+}
+
+// Extend old installations in place so historical answers keep their original IDs.
+export function upgradeBank(saved, bank) {
+  const db = restore(saved);
+  const existing = new Map(db.bank.questions.map((q) => [q.id, q]));
+  const builtIn = new Set(bank.questions.map((q) => q.id));
+  const extra = db.bank.questions.filter((q) => !builtIn.has(q.id));
+  const questions = bank.questions.map((q) => existing.get(q.id) || q);
+  const name = extra.every(isSample) ? bank.name : db.bank.name;
+  return restore({
+    ...db,
+    bank: { ...bank, name, questions: [...questions, ...extra] },
+  });
+}

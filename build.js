@@ -5,19 +5,33 @@ import { validateBank } from "./src/core.js";
 const read = (x) => fs.readFileSync(x, "utf8");
 const personal = process.argv[2] === "private";
 const bank = validateBank(
-  JSON.parse(read(personal ? "private/question-bank.json" : "demo.json")),
+  JSON.parse(
+    read(
+      personal && fs.existsSync("private/question-bank.json")
+        ? "private/question-bank.json"
+        : "question-bank.json",
+    ),
+  ),
 );
 const dir = personal ? "offline" : "dist";
 fs.mkdirSync(dir, { recursive: true });
 const write = (n, s) => fs.writeFileSync(dir + "/" + n, s);
+const documents = ["一", "二", "三"].map(
+  (n) => "papers/C语言程序设计模拟" + n + "_参考答案与解析.pdf",
+);
+fs.mkdirSync(dir + "/papers", { recursive: true });
+for (const file of documents) fs.copyFileSync(file, dir + "/" + file);
 const js = (
   await build({
     entryPoints: ["src/app.tsx"],
     bundle: true,
     minify: true,
+    charset: "utf8",
     write: false,
     define: {
       BANK: JSON.stringify(bank),
+      PERSONAL: JSON.stringify(personal),
+      DOCUMENTS: JSON.stringify(documents),
       "process.env.NODE_ENV": '"production"',
     },
   })
@@ -36,6 +50,7 @@ const html =
   "</script></html>";
 write("index.html", html);
 if (!personal) {
+  write("practice.html", html);
   write("icon.svg", icon);
   write(
     "manifest.webmanifest",
@@ -49,11 +64,13 @@ if (!personal) {
       icons: [{ src: "./icon.svg", sizes: "any", type: "image/svg+xml" }],
     }),
   );
-  const rev = createHash("sha256").update(html).digest("hex").slice(0, 12);
+  const fingerprint = createHash("sha256").update(html);
+  for (const file of documents) fingerprint.update(fs.readFileSync(file));
+  const rev = fingerprint.digest("hex").slice(0, 12);
   write(
     "sw.js",
     `const prefix='ces-'+self.registration.scope,version=prefix+'${rev}'
-self.oninstall=e=>e.waitUntil(caches.open(version).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon.svg'])).then(()=>self.skipWaiting()))
+self.oninstall=e=>e.waitUntil(caches.open(version).then(c=>c.addAll(${JSON.stringify(["./", "./index.html", "./practice.html", "./manifest.webmanifest", "./icon.svg", ...documents])})).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(prefix)&&k!==version).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))
 self.onfetch=e=>{if(e.request.method==='GET')e.respondWith(caches.open(version).then(async c=>(await c.match(e.request,{ignoreSearch:true}))||fetch(e.request)))}`,
   );

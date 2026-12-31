@@ -8,3 +8,6 @@ node_modules/
 *backup*
 .env*
 
+!/papers/C语言程序设计模拟一_参考答案与解析.pdf
+!/papers/C语言程序设计模拟二_参考答案与解析.pdf
+!/papers/C语言程序设计模拟三_参考答案与解析.pdf
