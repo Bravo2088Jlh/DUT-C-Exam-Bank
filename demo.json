@@ -1,0 +1,330 @@
+{
+  "version": 1,
+  "name": "公开示例题库",
+  "questions": [
+    {
+      "id": "demo0",
+      "type": "f",
+      "question": "表达式 17 % 6 的值是 ____。",
+      "answer": [
+        [
+          "5"
+        ]
+      ],
+      "tags": [
+        "常量与表达式"
+      ],
+      "explanation": "17 除以 6 商 2，余数 5。% 取余数，/ 才取整数商。",
+      "code": "",
+      "options": {},
+      "difficulty": "易",
+      "mode": "number",
+      "sources": [
+        {
+          "paper": "示例卷",
+          "number": 1,
+          "score": 2
+        }
+      ],
+      "why": {}
+    },
+    {
+      "id": "demo1",
+      "type": "f",
+      "question": "声明只读整数对象的类型限定符是 ____。",
+      "answer": [
+        [
+          "const"
+        ]
+      ],
+      "tags": [
+        "数据类型与变量"
+      ],
+      "explanation": "const int n=3 限制通过该名字修改对象，注意全小写。",
+      "code": "",
+      "options": {},
+      "difficulty": "易",
+      "mode": "trim",
+      "sources": [
+        {
+          "paper": "示例卷",
+          "number": 2,
+          "score": 2
+        }
+      ],
+      "why": {}
+    },
+    {
+      "id": "demo2",
+      "type": "f",
+      "question": "写出循环结束时 n 和 s 的值。",
+      "answer": [
+        [
+          "4"
+        ],
+        [
+          "6"
+        ]
+      ],
+      "tags": [
+        "循环语句"
+      ],
+      "explanation": "依次累加 1、2、3，n 在最后一次更新后变成 4，条件失败。",
+      "code": "int n, s = 0;\nfor (n = 1; n < 4; ++n) {\n    s += n;\n}",
+      "options": {},
+      "difficulty": "易",
+      "mode": "number",
+      "sources": [
+        {
+          "paper": "示例卷",
+          "number": 3,
+          "score": 2
+        }
+      ],
+      "why": {}
+    },
+    {
+      "id": "demo3",
+      "type": "j",
+      "question": "数组 int a[6] 的最后一个元素是 a[6]。",
+      "answer": false,
+      "tags": [
+        "一维数组"
+      ],
+      "explanation": "下标从零开始，合法范围为 0 到 5。",
+      "code": "",
+      "options": {},
+      "difficulty": "易",
+      "mode": "number",
+      "sources": [
+        {
+          "paper": "示例卷",
+          "number": 1,
+          "score": 1
+        }
+      ],
+      "why": {}
+    },
+    {
+      "id": "demo4",
+      "type": "j",
+      "question": "表达式 0 && ++i 不会改变整型变量 i。",
+      "answer": true,
+      "tags": [
+        "运算符与优先级"
+      ],
+      "explanation": "左侧为假，逻辑与发生短路，右侧自增不会执行。",
+      "code": "",
+      "options": {},
+      "difficulty": "易",
+      "mode": "number",
+      "sources": [
+        {
+          "paper": "示例卷",
+          "number": 2,
+          "score": 1
+        }
+      ],
+      "why": {}
+    },
+    {
+      "id": "demo5",
+      "type": "j",
+      "question": "字符串 \"C\" 存储时只需要一个字节。",
+      "answer": false,
+      "tags": [
+        "字符与字符串"
+      ],
+      "explanation": "除了 C 还需一个结束符，共两个字节。",
+      "code": "",
+      "options": {},
+      "difficulty": "易",
+      "mode": "number",
+      "sources": [
+        {
+          "paper": "示例卷",
+          "number": 3,
+          "score": 1
+        }
+      ],
+      "why": {}
+    },
+    {
+      "id": "demo6",
+      "type": "j",
+      "question": "递归函数可以直接调用自己。",
+      "answer": true,
+      "tags": [
+        "递归"
+      ],
+      "explanation": "直接递归就是在函数体中调用自身，通常需要一个终止条件。",
+      "code": "",
+      "options": {},
+      "difficulty": "易",
+      "mode": "number",
+      "sources": [
+        {
+          "paper": "示例卷",
+          "number": 4,
+          "score": 1
+        }
+      ],
+      "why": {}
+    },
+    {
+      "id": "demo7",
+      "type": "s",
+      "question": "下面代码执行后，变量 x 的值是多少？",
+      "answer": "B",
+      "tags": [
+        "指针与数组"
+      ],
+      "explanation": "指针先移向第二个元素，再取出 9。",
+      "code": "int a[] = {4, 9, 14};\nint *p = a;\nint x = *++p;",
+      "options": {
+        "A": "4",
+        "B": "9",
+        "C": "14",
+        "D": "5"
+      },
+      "difficulty": "易",
+      "mode": "number",
+      "sources": [
+        {
+          "paper": "示例卷",
+          "number": 1,
+          "score": 2
+        }
+      ],
+      "why": {
+        "A": "没有先移动指针。",
+        "C": "只移动了一次。",
+        "D": "自增作用在指针上。"
+      }
+    },
+    {
+      "id": "demo8",
+      "type": "s",
+      "question": "哪种模式以追加方式写入文本文件？",
+      "answer": "C",
+      "tags": [
+        "文件操作"
+      ],
+      "explanation": "a 从文件末尾追加，保留原内容。",
+      "code": "",
+      "options": {
+        "A": "r",
+        "B": "w",
+        "C": "a",
+        "D": "rb"
+      },
+      "difficulty": "易",
+      "mode": "number",
+      "sources": [
+        {
+          "paper": "示例卷",
+          "number": 2,
+          "score": 2
+        }
+      ],
+      "why": {
+        "A": "只能读取。",
+        "B": "会截断原内容。",
+        "D": "二进制只读。"
+      }
+    },
+    {
+      "id": "demo9",
+      "type": "s",
+      "question": "哪个函数用于计算字符串长度？",
+      "answer": "A",
+      "tags": [
+        "字符串处理函数"
+      ],
+      "explanation": "strlen 统计第一个零字符之前的字节数。",
+      "code": "",
+      "options": {
+        "A": "strlen",
+        "B": "strcmp",
+        "C": "strcpy",
+        "D": "strcat"
+      },
+      "difficulty": "易",
+      "mode": "number",
+      "sources": [
+        {
+          "paper": "示例卷",
+          "number": 3,
+          "score": 2
+        }
+      ],
+      "why": {
+        "B": "用于比较。",
+        "C": "用于复制。",
+        "D": "用于拼接。"
+      }
+    },
+    {
+      "id": "demo10",
+      "type": "s",
+      "question": "下面的代码将打印什么？",
+      "answer": "D",
+      "tags": [
+        "格式化输入输出"
+      ],
+      "explanation": "先转为 double 再除，得到 2.5，精度 1 保留一位小数。",
+      "code": "printf(\"%.1f\", (double)5 / 2);",
+      "options": {
+        "A": "2",
+        "B": "2.0",
+        "C": "3.0",
+        "D": "2.5"
+      },
+      "difficulty": "易",
+      "mode": "number",
+      "sources": [
+        {
+          "paper": "示例卷",
+          "number": 4,
+          "score": 2
+        }
+      ],
+      "why": {
+        "A": "输出要有小数位。",
+        "B": "强转在除法之前。",
+        "C": "精度 1 并不取整。"
+      }
+    },
+    {
+      "id": "demo11",
+      "type": "s",
+      "question": "哪个语句可以立即退出当前这一层循环？",
+      "answer": "A",
+      "tags": [
+        "循环语句"
+      ],
+      "explanation": "break 从当前循环之后继续执行。",
+      "code": "",
+      "options": {
+        "A": "break",
+        "B": "continue",
+        "C": "case",
+        "D": "default"
+      },
+      "difficulty": "易",
+      "mode": "number",
+      "sources": [
+        {
+          "paper": "示例卷",
+          "number": 5,
+          "score": 2
+        }
+      ],
+      "why": {
+        "B": "只跳过本轮。",
+        "C": "用于分支标签。",
+        "D": "用于默认分支。"
+      }
+    }
+  ]
+}

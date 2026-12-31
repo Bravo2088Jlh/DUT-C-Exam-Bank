@@ -1,0 +1,10 @@
+private/
+dist/
+offline/
+node_modules/
+*.pdf
+*.zip
+*.log
+*backup*
+.env*
+
