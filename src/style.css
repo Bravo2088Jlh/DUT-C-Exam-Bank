@@ -872,3 +872,248 @@ pre em {
     padding: 23px 0;
   }
 }
+aside {
+  padding-top: 20px;
+}
+.logo {
+  padding-bottom: 18px;
+  line-height: 1.35;
+  font-size: 17px;
+  letter-spacing: 0;
+}
+.logo b {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+nav button {
+  padding: 8px 12px;
+  margin: 1px 0;
+}
+nav small {
+  margin: 14px 12px 5px;
+}
+@media (max-height: 810px) {
+  aside {
+    padding: 14px 14px 8px;
+  }
+  .logo {
+    padding-bottom: 10px;
+  }
+  nav small {
+    margin: 10px 12px 4px;
+  }
+  nav button {
+    padding-block: 6px;
+  }
+  .local {
+    padding-top: 10px;
+  }
+}
+.entry-row,
+.reading-layout,
+.chapter-grid,
+.route {
+  display: grid;
+  gap: 16px;
+}
+.entry-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.entry-row button {
+  justify-content: start;
+  text-align: left;
+  padding: 16px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 14px;
+}
+.entry-row button > svg {
+  margin-left: auto;
+  color: var(--muted);
+}
+.reading-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.reading-summary > div:last-child {
+  min-width: 175px;
+}
+.reading-layout {
+  grid-template-columns: minmax(202px, 25%) minmax(0, 1fr);
+  align-items: start;
+}
+.reading-list {
+  padding: 10px;
+  display: grid;
+  gap: 4px;
+}
+.reading-list button,
+.chapter-grid button {
+  display: block;
+  text-align: left;
+  padding: 12px 14px;
+  line-height: 1.6;
+  min-width: 0;
+}
+.reading-list button:not(.active) {
+  border-color: transparent;
+}
+.reading-list button.active,
+.chapter-grid button.active {
+  border-color: var(--blue);
+}
+.reading-list small {
+  margin-bottom: 4px;
+}
+.reading-list svg {
+  float: right;
+  width: 16px;
+}
+.reader {
+  padding: 26px;
+}
+.reader h2 {
+  font-size: 21px;
+}
+.reader .dim + h2,
+.reader h3 {
+  margin-top: 20px;
+}
+.reader p,
+.tips {
+  color: var(--fg);
+  font-size: 15px;
+  line-height: 1.9;
+}
+.reader .turn,
+.solution {
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.solution h3:first-child {
+  margin-top: 0;
+}
+.caution,
+.fix {
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: var(--bg);
+  margin: 14px 0;
+}
+.caution {
+  border-left: 3px solid var(--amber);
+}
+.caution p,
+.fix p {
+  margin: 4px 0 0;
+}
+.route,
+.chapter-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.route {
+  margin-bottom: 0;
+}
+.route div {
+  background: var(--soft);
+  border-radius: 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px;
+}
+.route b {
+  background: var(--panel);
+  color: var(--blue);
+  width: 24px;
+  height: 24px;
+  text-align: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.chapter-grid .track {
+  margin: 12px 0 7px;
+}
+#topic {
+  scroll-margin-top: 16px;
+}
+.tips {
+  padding-left: 22px;
+}
+.tips li {
+  padding: 4px 0 4px 4px;
+}
+.tips li::marker {
+  font-weight: 600;
+  color: var(--blue);
+}
+@media (max-width: 1150px) {
+  .chapter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .entry-row,
+  .route,
+  .reading-layout {
+    grid-template-columns: 1fr;
+  }
+  .entry-row,
+  .route {
+    gap: 8px;
+  }
+  .route div {
+    padding: 12px;
+  }
+  .entry-row button {
+    padding: 12px 16px;
+  }
+  .reading-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 7px;
+  }
+  .reading-list button {
+    padding: 8px;
+  }
+  .reading-list b {
+    font-size: 13px;
+  }
+  .reading-summary > div:last-child {
+    width: 100%;
+  }
+  .reading-summary {
+    gap: 6px;
+  }
+  .reader {
+    padding: 15px;
+  }
+  .reader h2 {
+    font-size: 18px;
+  }
+  .chapter-grid {
+    gap: 7px;
+  }
+  .chapter-grid button {
+    padding: 9px;
+    font-size: 13px;
+  }
+  .chapter-grid small {
+    font-size: 11px;
+  }
+  .reader .turn button {
+    padding: 8px;
+  }
+  .reader .turn {
+    gap: 6px;
+  }
+  .reader .turn svg {
+    width: 16px;
+  }
+}

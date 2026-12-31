@@ -39,7 +39,7 @@ const js = (
 const icon =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#2563eb"/><text x="13" y="77" font-family="Arial" font-size="76" font-weight="bold" fill="white">C.</text></svg>';
 const html =
-  '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2563eb"><title>C Exam Studio · C 语言刷题</title><link rel="icon" href="data:image/svg+xml,' +
+  '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2563eb"><title>大连理工大学C语言机考题库</title><link rel="icon" href="data:image/svg+xml,' +
   encodeURIComponent(icon) +
   '">' +
   (personal ? "" : '<link rel="manifest" href="./manifest.webmanifest">') +
@@ -55,8 +55,8 @@ if (!personal) {
   write(
     "manifest.webmanifest",
     JSON.stringify({
-      name: "C Exam Studio",
-      short_name: "C Exam",
+      name: "大连理工大学C语言机考题库",
+      short_name: "大工C语言机考",
       start_url: "./",
       display: "standalone",
       theme_color: "#2563eb",

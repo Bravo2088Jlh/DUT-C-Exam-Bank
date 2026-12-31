@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  CodeXml,
+  BookOpen,
   LayoutDashboard,
   Shuffle,
   Target,
@@ -27,6 +29,8 @@ import {
   History,
   ArrowUpRight,
 } from "lucide-react";
+import { ProgramReader, RescueGuide } from "./StudyPages";
+import { programs, readingState } from "./study";
 import Prism from "prismjs";
 import "prismjs/components/prism-c";
 import {
@@ -64,6 +68,8 @@ const names = [
   "设置",
   "答题",
   "练习报告",
+  "编程题",
+  "期末救急指南",
 ];
 const icons = [
   LayoutDashboard,
@@ -77,6 +83,7 @@ const icons = [
   Database,
   Settings,
 ];
+const navigation = [0, 1, 2, 3, 4, 12, 13, 5, 6, 7, 8, 9];
 const fresh = (bank = BANK) => ({
   version: 1,
   bank,
@@ -85,6 +92,7 @@ const fresh = (bank = BANK) => ({
   active: null,
   theme: "浅色",
   lines: true,
+  reading: readingState(),
 });
 const storage = "ces-v1-" + (PERSONAL ? "personal" : "public");
 let db: any,
@@ -105,9 +113,10 @@ function save() {
     alert("浏览器存储空间不足，请导出备份。");
   }
 }
-let page = db.active ? 10 : 0,
+db.reading = readingState(db.reading);
+let page = db.active ? 10 : db.reading.page,
   report = db.logs[0],
-  preset = "",
+  preset: any = "",
   serial = 0,
   update = () => {},
   menu = false;
@@ -199,12 +208,13 @@ function redraw() {
   save();
   update();
 }
-function go(n, p = "") {
-  if (db.active && !db.active.instant && [5, 6, 7, 8, 11].includes(n)) {
+function go(n, p: any = "") {
+  if (db.active && !db.active.instant && [5, 6, 7, 8, 11, 12, 13].includes(n)) {
     alert("统一交卷期间暂时隐藏记录和解析，请先完成交卷。");
     return;
   }
   page = n;
+  db.reading.page = [12, 13].includes(n) ? n : 0;
   menu = false;
   preset = p;
   serial++;
@@ -363,7 +373,7 @@ function Home() {
     <>
       <Overview />
       <article className="coverage">
-        <b>题库完成进度</b>
+        <b>客观题进度</b>
         {progress(covered, qs.length)}
         <b className="blue">{pct(covered, qs.length)}</b>
         <span>
@@ -454,6 +464,30 @@ function Home() {
           )}
         </article>
       </div>
+      <div className="entry-row">
+        <button onClick={() => go(12)}>
+          <span className="icon c0">
+            <CodeXml />
+          </span>
+          <span>
+            编程题
+            <small>
+              已查看 {db.reading.seen.length} / {programs.length} 道 · 只读复习
+            </small>
+          </span>
+          <ChevronRight />
+        </button>
+        <button onClick={() => go(13)}>
+          <span className="icon c1">
+            <BookOpen />
+          </span>
+          <span>
+            期末救急指南
+            <small>已复习 {db.reading.checked.length} / 6 个主题</small>
+          </span>
+          <ChevronRight />
+        </button>
+      </div>
       <div className="duo">
         <article>
           <div className="between">
@@ -537,7 +571,9 @@ function num(v, set, min = 0, max = 999) {
 function Setup() {
   const test = page === 3;
   const [ts, T] = useState(keys),
-    [picked, P] = useState(preset ? [preset] : []),
+    [picked, P] = useState<string[]>(
+      Array.isArray(preset) ? preset : preset ? [preset] : [],
+    ),
     [src, S] = useState(""),
     [range, R] = useState(""),
     [count, C] = useState(10),
@@ -1616,6 +1652,7 @@ async function upload(file, bank) {
     localStorage.setItem(storage, JSON.stringify(next));
     storageOK = true;
     db = next;
+    db.reading = readingState(db.reading);
     go(0);
   } catch (e) {
     alert("导入失败，请检查文件。" + e.message);
@@ -1673,7 +1710,7 @@ function Manage() {
       <article>
         <h3>学习记录与错题本</h3>
         <p>
-          完整备份包含题库、答案、笔记、错题记录和未交卷进度，请私下保存。恢复时会替换当前数据。
+          完整备份包含题库、答案、笔记、错题记录、编程题与指南阅读进度和未交卷进度，请私下保存。恢复时会替换当前数据。
         </p>
         <div className="row">
           {button("导出完整备份", () => download(db, "ces-backup"), "primary")}
@@ -1716,6 +1753,7 @@ function SettingsPage() {
   function clear(k) {
     if (!confirm("确认清空" + k + "？此操作无法撤销。")) return;
     if (k === "全部学习记录") db = fresh(db.bank);
+    else if (k === "阅读进度") db.reading = readingState();
     else if (k === "未交卷进度") db.active = null;
     else
       for (let m of Object.values<any>(db.meta)) {
@@ -1761,7 +1799,14 @@ function SettingsPage() {
           学习数据仅保存在这个浏览器中。清理浏览器数据或更换设备前，请先导出备份。
         </p>
         <div className="row">
-          {["收藏", "笔记", "错题本", "未交卷进度", "全部学习记录"].map((k) => (
+          {[
+            "收藏",
+            "笔记",
+            "错题本",
+            "未交卷进度",
+            "阅读进度",
+            "全部学习记录",
+          ].map((k) => (
             <button className="red" key={k} onClick={() => clear(k)}>
               清空{k}
             </button>
@@ -1779,6 +1824,38 @@ function expireNow() {
   }
   return false;
 }
+function openProgram(id) {
+  db.reading.program = id;
+  go(12);
+}
+function openGuide(id) {
+  db.reading.section = id;
+  go(13);
+}
+function Programming() {
+  return (
+    <ProgramReader
+      state={db.reading}
+      save={redraw}
+      Code={Code}
+      docs={DOCUMENTS}
+      guide={openGuide}
+    />
+  );
+}
+function Guide() {
+  return (
+    <RescueGuide
+      state={db.reading}
+      save={redraw}
+      Code={Code}
+      openProgram={openProgram}
+      drill={(tags) => go(2, tags)}
+      questions={BANK.questions}
+      history={h}
+    />
+  );
+}
 function App() {
   let [, render] = useState(0);
   update = () => render((x) => x + 1);
@@ -1794,7 +1871,8 @@ function App() {
     window.onstorage = (e) => {
       if (e.key === storage && e.newValue) {
         db = upgradeBank(JSON.parse(e.newValue), BANK);
-        page = db.active ? 10 : 0;
+        db.reading = readingState(db.reading);
+        page = db.active ? 10 : db.reading.page;
         update();
       }
     };
@@ -1820,6 +1898,8 @@ function App() {
     SettingsPage,
     Run,
     Result,
+    Programming,
+    Guide,
   ][page];
   return (
     <>
@@ -1837,26 +1917,33 @@ function App() {
           <b>
             C<span>.</span>
           </b>
-          C Exam Studio
+          <div>
+            大连理工大学
+            <br />
+            C语言机考题库
+          </div>
         </div>
         <nav>
-          {icons.map((Icon, i) => (
-            <React.Fragment key={i}>
-              {[1, 5, 8].includes(i) && (
-                <small>
-                  {{ 1: "练习与考试", 5: "复习与分析", 8: "管理" }[i]}
-                </small>
-              )}
-              <button
-                className={page === i ? "active" : ""}
-                onClick={() => go(i)}
-              >
-                <Icon />
-                {names[i]}
-                {i === 5 && <em>{pending.length}</em>}
-              </button>
-            </React.Fragment>
-          ))}
+          {navigation.map((i) => {
+            const Icon = i === 12 ? CodeXml : i === 13 ? BookOpen : icons[i];
+            return (
+              <React.Fragment key={i}>
+                {[1, 13, 8].includes(i) && (
+                  <small>
+                    {{ 1: "练习与考试", 13: "复习与分析", 8: "管理" }[i]}
+                  </small>
+                )}
+                <button
+                  className={page === i ? "active" : ""}
+                  onClick={() => go(i)}
+                >
+                  <Icon />
+                  {names[i]}
+                  {i === 5 && <em>{pending.length}</em>}
+                </button>
+              </React.Fragment>
+            );
+          })}
         </nav>
         <div className="local">
           <i /> {storageOK ? "本地存储已启用" : "临时会话，请及时备份"}
